@@ -1,19 +1,22 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import "package:firebase_database/firebase_database.dart";
 
-const paper = Color(0xfffff9f1);
-const ink = Color(0xff28233d);
-const orange = Color(0xffff6035);
-const muted = Color(0xff726b7c);
+import "board.dart";
+
+import 'package:material_ui/material_ui.dart';
+
+import "colors.dart";
 
 class TimerPage extends StatefulWidget {
-  const TimerPage({super.key});
+  const TimerPage({super.key, this.messages});
+  final DatabaseReference? messages;
   @override
   State<TimerPage> createState() => _TimerPageState();
 }
 
 class _TimerPageState extends State<TimerPage> {
+  final localMessages = <Message>[];
   final ticks = Stream.periodic(const Duration(seconds: 1), (i) => i + 1);
 
   @override
@@ -129,7 +132,15 @@ class _TimerPageState extends State<TimerPage> {
                   ),
                 ),
                 const SizedBox(height: 40),
-                // Board link
+                _BoardLink(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          Board(ref: widget.messages, local: localMessages),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -182,12 +193,60 @@ class _Dial extends CustomPainter {
         Offset(0, -r * (major ? .87 : .92)),
         tick,
       );
-      if (i == current)
+      if (i == current) {
         canvas.drawCircle(Offset(0, -r * .935), 7, Paint()..color = orange);
+      }
       canvas.rotate(math.pi / 30);
     }
   }
 
   @override
   bool shouldRepaint(_Dial oldDelegate) => seconds != oldDelegate.seconds;
+}
+
+class _BoardLink extends StatelessWidget {
+  const _BoardLink({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: ink,
+    borderRadius: BorderRadius.circular(26),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 18, vertical: 22),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: Color(0xff48415e),
+              radius: 24,
+              child: Icon(Icons.forum_rounded, color: Color(0xffffb495)),
+            ),
+            SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Доска сообщений',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'Открыть чат',
+                    style: TextStyle(color: Color(0xffdcd6ee)),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -1,8 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
+import "colors.dart";
 import "timer_page.dart";
 
 Future<void> main() async {
@@ -32,6 +33,6 @@ class MainApp extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: orange),
       scaffoldBackgroundColor: paper,
     ),
-    home: const TimerPage(),
+    home: TimerPage(messages: messages),
   );
 }
