@@ -6,14 +6,27 @@ import 'firebase_options.dart';
 import "colors.dart";
 import "timer_page.dart";
 
+const useEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
+const demoProject = 'demo-kr1-abdukazhirov';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   DatabaseReference? messages;
   try {
-    final FirebaseOptions? options = DefaultFirebaseOptions.currentPlatform;
-    if (options != null) {
-      await Firebase.initializeApp(options: options);
-      messages = FirebaseDatabase.instance.ref('messages');
+    if (useEmulator) {
+      final app = await Firebase.initializeApp(demoProjectId: demoProject);
+      final database = FirebaseDatabase.instanceFor(
+        app: app,
+        databaseURL: 'https://$demoProject-default-rtdb.firebaseio.com',
+      );
+      database.useDatabaseEmulator('127.0.0.1', 9000);
+      messages = database.ref('messages');
+    } else {
+      final FirebaseOptions? options = DefaultFirebaseOptions.currentPlatform;
+      if (options != null) {
+        await Firebase.initializeApp(options: options);
+        messages = FirebaseDatabase.instance.ref('messages');
+      }
     }
   } catch (error) {
     debugPrint('Firebase: $error');
