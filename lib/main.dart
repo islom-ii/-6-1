@@ -3,6 +3,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
+import "timer_page.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,13 @@ class MainApp extends StatelessWidget {
   final DatabaseReference? messages;
 
   @override
-  Widget build(BuildContext context) => const MaterialApp(
-    home: Scaffold(body: Center(child: Text('Пульс'))),
+  Widget build(BuildContext context) => MaterialApp(
+    title: "Пульс",
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: orange),
+      scaffoldBackgroundColor: paper,
+    ),
+    home: const TimerPage(),
   );
 }
